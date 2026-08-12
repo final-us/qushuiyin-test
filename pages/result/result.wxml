@@ -1,0 +1,61 @@
+<view class="page">
+  <view class="result-card">
+    <view class="r-title">{{data.title}}</view>
+
+    <view wx:if="{{data.type === 'video'}}" class="video-wrap">
+      <video
+        class="video"
+        src="{{data.url}}"
+        controls
+        show-center-play-button
+        object-fit="contain"
+      ></video>
+    </view>
+
+    <view wx:elif="{{data.images.length}}" class="img-grid">
+      <image
+        wx:for="{{data.images}}"
+        wx:key="*this"
+        class="img"
+        src="{{item}}"
+        mode="aspectFill"
+        data-url="{{item}}"
+        bindtap="previewImg"
+      ></image>
+    </view>
+  </view>
+
+  <!-- 未解锁:看广告解锁 或 分享到群免费解锁 -->
+  <view class="unlock" wx:if="{{!unlocked}}">
+    <view class="lock-tip">看一段广告即可解锁无水印下载</view>
+    <button class="btn-primary" bindtap="onUnlock" loading="{{adLoading}}">
+      看广告解锁下载
+    </button>
+
+    <view class="divider"><text>或</text></view>
+
+    <button class="btn-share-unlock" open-type="share" bindtap="onShareToUnlock">
+      <text class="share-icon">📋</text>
+      <text>分享到群,免费解锁1次</text>
+    </button>
+    <view class="share-tip">今日剩余分享解锁 {{shareFreeRemain}}/{{shareFreeLimit}} 次</view>
+  </view>
+
+  <!-- 已解锁:下载 + 普通分享 -->
+  <view class="actions" wx:else>
+    <button class="btn-primary" bindtap="onSave" loading="{{saving}}">保存到相册</button>
+    <button class="btn-ghost" bindtap="onCopy">复制链接</button>
+    <button class="btn-share" open-type="share" bindtap="onShareNormal">
+      <text class="share-icon">📤</text>
+      <text>分享给好友</text>
+    </button>
+  </view>
+
+  <ad
+    wx:if="{{showBanner && bannerAdId}}"
+    unit-id="{{bannerAdId}}"
+    ad-type="banner"
+    ad-theme="white"
+    class="banner"
+  ></ad>
+</view>

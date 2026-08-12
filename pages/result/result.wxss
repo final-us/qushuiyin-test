@@ -1,0 +1,107 @@
+.result-card {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 24rpx;
+}
+.r-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  margin-bottom: 20rpx;
+}
+.video-wrap {
+  width: 100%;
+}
+.video {
+  width: 100%;
+  height: 420rpx;
+  border-radius: 12rpx;
+  background: #000;
+}
+.img-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+.img {
+  width: 220rpx;
+  height: 220rpx;
+  border-radius: 12rpx;
+  background: #f0f0f0;
+}
+.unlock {
+  margin-top: 32rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 40rpx 32rpx;
+  text-align: center;
+}
+.lock-tip {
+  font-size: 28rpx;
+  color: #8a8f99;
+  margin-bottom: 24rpx;
+}
+.actions {
+  margin-top: 32rpx;
+}
+/* 分割线 */
+.divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 28rpx 0;
+  color: #c0c4cc;
+  font-size: 24rpx;
+}
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1rpx;
+  background: #ebeef5;
+  margin: 0 20rpx;
+}
+/* 分享解锁按钮 */
+.btn-share-unlock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  background: linear-gradient(135deg, #07c160, #06ad56);
+  color: #fff;
+  font-size: 30rpx;
+  font-weight: 600;
+  border-radius: 48rpx;
+  padding: 24rpx 0;
+  border: none;
+  width: 100%;
+}
+.btn-share-unlock::after {
+  border: none;
+}
+.share-icon {
+  font-size: 32rpx;
+}
+.share-tip {
+  font-size: 24rpx;
+  color: #c0c4cc;
+  margin-top: 16rpx;
+}
+/* 普通分享按钮 */
+.btn-share {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  background: #f5f6f8;
+  color: #576b95;
+  font-size: 28rpx;
+  font-weight: 500;
+  border-radius: 48rpx;
+  padding: 20rpx 0;
+  border: 1rpx solid #e4e7ed;
+  width: 100%;
+  margin-top: 20rpx;
+}
+.btn-share::after {
+  border: none;
+}

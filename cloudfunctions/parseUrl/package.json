@@ -1,0 +1,9 @@
+{
+  "name": "parseUrl",
+  "version": "1.0.0",
+  "description": "去水印解析云函数",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

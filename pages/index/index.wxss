@@ -1,0 +1,22 @@
+/* 首页样式继承 app.wxss */
+.btn-share-home {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  background: #f5f6f8;
+  color: #576b95;
+  font-size: 28rpx;
+  font-weight: 500;
+  border-radius: 48rpx;
+  padding: 20rpx 0;
+  border: 1rpx solid #e4e7ed;
+  width: 100%;
+  margin: 24rpx 0;
+}
+.btn-share-home::after {
+  border: none;
+}
+.share-icon {
+  font-size: 32rpx;
+}

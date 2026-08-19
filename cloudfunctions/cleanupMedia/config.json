@@ -1,0 +1,9 @@
+{
+  "triggers": [
+    {
+      "name": "cleanup-media-every-five-minutes",
+      "type": "timer",
+      "config": "0 */5 * * * * *"
+    }
+  ]
+}

@@ -1,16 +1,22 @@
 {
   "pages": [
     "pages/index/index",
-    "pages/result/result"
+    "pages/result/result",
+    "pages/privacy/privacy"
   ],
   "window": {
     "navigationBarTitleText": "去水印工具",
-    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarBackgroundColor": "#eef6f1",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#f5f6f8",
+    "backgroundColor": "#f3f6f2",
     "backgroundTextStyle": "dark"
   },
   "style": "v2",
+  "permission": {
+    "scope.writePhotosAlbum": {
+      "desc": "用于将你主动保存的图片或视频写入系统相册"
+    }
+  },
   "sitemapLocation": "sitemap.json",
   "lazyCodeLoading": "requiredComponents"
 }

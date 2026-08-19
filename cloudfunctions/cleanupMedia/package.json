@@ -1,0 +1,9 @@
+{
+  "name": "cleanupMedia",
+  "version": "1.0.0",
+  "description": "清理过期临时媒体",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "4.0.2"
+  }
+}

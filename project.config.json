@@ -1,7 +1,7 @@
 {
   "description": "去水印工具小程序 - 激励视频广告变现",
   "setting": {
-    "urlCheck": false,
+    "urlCheck": true,
     "es6": true,
     "enhance": true,
     "postcss": true,

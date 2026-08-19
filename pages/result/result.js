@@ -1,163 +1,85 @@
-// pages/result/result.js —— 结果页:预览 → 看广告/分享解锁 → 保存到相册
+// pages/result/result.js —— 结果页：预览、保存和自愿分享
 const app = getApp()
 const config = require('../../utils/config')
-const ad = require('../../utils/ad')
+const analytics = require('../../utils/analytics')
+const privacy = require('../../utils/privacy')
+const AUTO_RETURN_DELAY_MS = 500
 
 Page({
   data: {
     data: null,
-    unlocked: false,
-    adLoading: false,
     saving: false,
     showBanner: true,
     bannerAdId: config.adUnitIds.banner,
-    // 分享解锁
-    shareFreeLimit: config.share.freeUnlockPerDay,
-    shareFreeUsed: 0,
-    shareFreeRemain: 0,
-    pendingShareUnlock: false,  // 标记:本次分享是否为了解锁
   },
 
   onLoad() {
     const data = app.globalData.parseResult
     if (!data) {
-      wx.navigateBack()
+      wx.reLaunch({ url: '/pages/index/index' })
       return
     }
-    // 启用分享菜单(右上角胶囊菜单 + 分享到朋友圈)
-    wx.showShareMenu({ withShareTicket: true, menus: ['shareAppMessage', 'shareTimeline'] })
-
-    // 加载今日分享解锁次数
-    this.loadShareCount()
-
-    // 调试模式直接解锁;上线前 debugNoAd=false 则必须看广告或分享解锁
-    this.setData({ data, unlocked: !!config.debugNoAd })
+    wx.showShareMenu({ menus: ['shareAppMessage'] })
+    this.setData({ data })
   },
 
-  onShow() {
-    // 分享解锁回调:用户从分享面板返回时触发
-    if (this.data.pendingShareUnlock) {
-      this.setData({ pendingShareUnlock: false })
-      if (this.data.shareFreeRemain > 0) {
-        const used = this.data.shareFreeUsed + 1
-        this.setData({
-          unlocked: true,
-          shareFreeUsed: used,
-          shareFreeRemain: this.data.shareFreeLimit - used,
-        })
-        this.saveShareCount(used)
-        wx.showToast({ title: '分享成功!已解锁', icon: 'success' })
-      } else {
-        wx.showToast({ title: '今日分享解锁已用完,看广告解锁吧', icon: 'none' })
-      }
-      return
-    }
-    // 返回时偶发插屏(调试模式跳过,避免无广告位时报错)
-    if (config.debugNoAd) return
-    if (Math.random() < 0.4) {
-      ad.showInterstitial(config.adUnitIds.interstitial).catch(() => {})
-    }
+  onUnload() {
+    clearTimeout(this.returnTimer)
+    this.cleanupCloudMedia()
   },
 
-  // ========== 分享相关 ==========
   onShareAppMessage() {
-    const d = this.data.data
     return {
-      title: d && d.title ? d.title : '超好用的去水印工具,支持抖音/快手/小红书',
+      title: '视频图集解析工具，仅处理本人或已授权内容',
       path: '/pages/index/index',
-      imageUrl: d && d.cover ? d.cover : '',
     }
   },
 
-  onShareTimeline() {
-    const d = this.data.data
-    return {
-      title: '超好用的去水印工具,支持抖音/快手/小红书',
-      query: '',
-      imageUrl: d && d.cover ? d.cover : '',
-    }
-  },
-
-  // 分享到群解锁1次(按钮 open-type="share" 触发)
-  onShareToUnlock() {
-    if (this.data.shareFreeRemain <= 0) {
-      wx.showToast({ title: '今日分享解锁已用完,看广告解锁吧', icon: 'none' })
+  async onSave() {
+    if (this.data.saving) return
+    const data = this.data.data
+    if (!data) return
+    const authorized = await privacy.ensurePrivacyAuthorization()
+    if (!authorized) {
+      privacy.showPrivacyDenied()
       return
     }
-    // 设置标记,onShow 回调里据此发放免费解锁
-    this.setData({ pendingShareUnlock: true })
-    // open-type="share" 会自动弹出分享面板
-  },
-
-  // 普通分享(不消耗解锁次数)
-  onShareNormal() {
-    this.setData({ pendingShareUnlock: false })
-    // open-type="share" 会自动弹出分享面板
-  },
-
-  // 今日分享解锁计数(本地存储,按自然日重置)
-  loadShareCount() {
-    const today = this.todayStr()
-    const stored = wx.getStorageSync('shareUnlock') || {}
-    const used = stored.date === today ? (stored.count || 0) : 0
-    this.setData({
-      shareFreeUsed: used,
-      shareFreeRemain: Math.max(0, this.data.shareFreeLimit - used),
-    })
-  },
-
-  saveShareCount(count) {
-    wx.setStorageSync('shareUnlock', { date: this.todayStr(), count })
-  },
-
-  todayStr() {
-    const d = new Date()
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
-  },
-
-  // ========== 广告解锁 ==========
-  onUnlock() {
-    if (config.debugNoAd) {
-      this.setData({ unlocked: true })
-      return
-    }
-    this.setData({ adLoading: true })
-    ad.showRewarded(config.adUnitIds.rewarded)
-      .then(ended => {
-        if (ended) {
-          this.setData({ unlocked: true })
-          wx.showToast({ title: '已解锁', icon: 'success' })
-        } else {
-          wx.showToast({ title: '需看完广告才能解锁', icon: 'none' })
-        }
-      })
-      .catch(() => wx.showToast({ title: '广告加载失败,稍后再试', icon: 'none' }))
-      .finally(() => this.setData({ adLoading: false }))
-  },
-
-  // ========== 下载保存 ==========
-  onSave() {
-    const d = this.data.data
-    if (!d) return
     this.setData({ saving: true })
-    if (d.type === 'video') {
-      this.saveVideo(d.url)
-    } else if (d.images && d.images.length) {
-      this.saveImages(d.images)
+    if (data.type === 'video') {
+      this.saveVideo(data.url, data.cloudFileIds && data.cloudFileIds[0], data.originalUrl)
+    } else if (Array.isArray(data.images) && data.images.length) {
+      this.saveImages(data.images, data.cloudFileIds, data.originalImages)
     } else {
       this.setData({ saving: false })
+      wx.showToast({ title: '没有可保存的内容', icon: 'none' })
     }
   },
 
-  saveVideo(url) {
+  saveVideo(url, fileID, fallbackUrl) {
+    if (!fileID && !this.isHttpsUrl(url)) {
+      this.setData({ saving: false })
+      wx.showToast({ title: '视频地址无效或已过期', icon: 'none' })
+      return
+    }
     wx.showLoading({ title: '下载中…' })
-    wx.downloadFile({
+    this.downloadMediaFile({
+      fileID,
       url,
+      fallbackUrl,
       success: res => {
+        if (res.statusCode !== 200 || !res.tempFilePath) {
+          wx.hideLoading()
+          this.setData({ saving: false })
+          wx.showToast({ title: '下载地址已失效', icon: 'none' })
+          return
+        }
         wx.saveVideoToPhotosAlbum({
           filePath: res.tempFilePath,
-          success: () => wx.showToast({ title: '已保存到相册', icon: 'success' }),
-          fail: () => wx.showToast({ title: '保存失败,请授权相册', icon: 'none' }),
+          success: () => {
+            analytics.report('save_success', { type: 'video' })
+            this.completeSaveAndReturn('已保存到相册')
+          },
+          fail: err => this.handleAlbumError(err),
           complete: () => {
             wx.hideLoading()
             this.setData({ saving: false })
@@ -167,43 +89,88 @@ Page({
       fail: () => {
         wx.hideLoading()
         this.setData({ saving: false })
-        wx.showToast({ title: '下载失败', icon: 'none' })
+        wx.showToast({ title: '下载失败，请检查网络', icon: 'none' })
       },
     })
   },
 
-  saveImages(urls) {
-    let i = 0
-    const total = urls.length
-    wx.showLoading({ title: '0/' + total })
+  saveImages(inputUrls, inputFileIDs, fallbackUrls) {
+    const urls = (Array.isArray(inputUrls) ? inputUrls : [])
+      .map((url, index) => ({
+        url,
+        fileID: Array.isArray(inputFileIDs) ? inputFileIDs[index] : '',
+        fallbackUrl: Array.isArray(fallbackUrls) ? fallbackUrls[index] : '',
+      }))
+      .filter(item => item.fileID || this.isHttpsUrl(item.url))
+      .slice(0, 20)
+    if (!urls.length) {
+      this.setData({ saving: false })
+      wx.showToast({ title: '图片地址无效或已过期', icon: 'none' })
+      return
+    }
+
+    let index = 0
+    let saved = 0
+    let failed = 0
+    wx.showLoading({ title: `0/${urls.length}` })
+
+    const finish = () => {
+      wx.hideLoading()
+      this.setData({ saving: false })
+      analytics.report('save_result', { type: 'images', saved, failed })
+      const message = '已保存' + saved + '张，失败' + failed + '张'
+      if (saved > 0) {
+        app.globalData.resetParserInput = true
+        app.globalData.pendingInterstitial = true
+      }
+      wx.showToast({
+        title: message,
+        icon: saved > 0 && failed === 0 ? 'success' : 'none',
+        duration: 1800,
+      })
+    }
+
     const step = () => {
-      if (i >= total) {
-        wx.hideLoading()
-        this.setData({ saving: false })
-        wx.showToast({ title: '已保存 ' + total + ' 张', icon: 'success' })
+      if (index >= urls.length) {
+        finish()
         return
       }
-      wx.downloadFile({
-        url: urls[i],
+      this.downloadMediaFile({
+        fileID: urls[index].fileID,
+        url: urls[index].url,
+        fallbackUrl: urls[index].fallbackUrl,
         success: res => {
+          if (res.statusCode !== 200 || !res.tempFilePath) {
+            failed++
+            index++
+            step()
+            return
+          }
           wx.saveImageToPhotosAlbum({
             filePath: res.tempFilePath,
             success: () => {
-              i++
-              wx.showLoading({ title: i + '/' + total })
+              saved++
+              index++
+              wx.showLoading({ title: `${index}/${urls.length}` })
               step()
             },
-            fail: () => {
-              wx.hideLoading()
-              this.setData({ saving: false })
-              wx.showToast({ title: '授权失败', icon: 'none' })
+            fail: err => {
+              if (this.isAlbumPermissionError(err)) {
+                wx.hideLoading()
+                this.setData({ saving: false })
+                this.handleAlbumError(err)
+                return
+              }
+              failed++
+              index++
+              step()
             },
           })
         },
         fail: () => {
-          wx.hideLoading()
-          this.setData({ saving: false })
-          wx.showToast({ title: '下载失败', icon: 'none' })
+          failed++
+          index++
+          step()
         },
       })
     }
@@ -211,7 +178,58 @@ Page({
   },
 
   onCopy() {
-    wx.setClipboardData({ data: this.data.data.url })
+    const data = this.data.data || {}
+    const value = data.source || data.url || (data.images && data.images[0]) || ''
+    if (!value) {
+      wx.showToast({ title: '没有可复制的链接', icon: 'none' })
+      return
+    }
+    wx.setClipboardData({ data: value })
+  },
+
+  completeSaveAndReturn(message) {
+    wx.showToast({ title: message, icon: 'success', duration: AUTO_RETURN_DELAY_MS })
+    app.globalData.resetParserInput = true
+    app.globalData.pendingInterstitial = true
+    clearTimeout(this.returnTimer)
+    this.returnTimer = setTimeout(() => {
+      app.globalData.parseResult = null
+      wx.navigateBack({
+        delta: 1,
+        fail: () => wx.reLaunch({ url: '/pages/index/index' }),
+      })
+    }, AUTO_RETURN_DELAY_MS)
+  },
+
+  downloadMediaFile(options) {
+    const request = {
+      success: options.success,
+      fail: options.fail,
+    }
+    if (options.fileID && wx.cloud && typeof wx.cloud.downloadFile === 'function') {
+      wx.cloud.downloadFile({ fileID: options.fileID }).then(options.success).catch(() => {
+        if (this.isHttpsUrl(options.fallbackUrl)) {
+          wx.downloadFile(Object.assign({ url: options.fallbackUrl }, request))
+        } else {
+          options.fail()
+        }
+      })
+      return
+    }
+    wx.downloadFile(Object.assign({ url: options.url }, request))
+  },
+
+  cleanupCloudMedia() {
+    if (this.cleanupRequested) return
+    const data = this.data.data || {}
+    if (!data.cacheTicketId || !wx.cloud) return
+    this.cleanupRequested = true
+    wx.cloud.callFunction({
+      name: 'mediaCache',
+      data: { action: 'delete', ticketId: data.cacheTicketId },
+    }).catch(() => {
+      // 定时清理函数会兜底删除最多保留 10 分钟的临时文件。
+    })
   },
 
   previewImg(e) {
@@ -223,5 +241,29 @@ Page({
 
   onBannerError() {
     this.setData({ showBanner: false })
+  },
+
+  isHttpsUrl(value) {
+    return typeof value === 'string' && /^https:\/\//i.test(value)
+  },
+
+  isAlbumPermissionError(err) {
+    const message = String((err && err.errMsg) || '')
+    return /auth deny|authorize:fail|privacy permission/i.test(message)
+  },
+
+  handleAlbumError(err) {
+    if (!this.isAlbumPermissionError(err)) {
+      wx.showToast({ title: '保存失败，请稍后重试', icon: 'none' })
+      return
+    }
+    wx.showModal({
+      title: '需要相册权限',
+      content: '请在设置中允许保存图片或视频到相册。',
+      confirmText: '去设置',
+      success: res => {
+        if (res.confirm) wx.openSetting({})
+      },
+    })
   },
 })

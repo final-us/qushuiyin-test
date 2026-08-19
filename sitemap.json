@@ -3,7 +3,7 @@
   "rules": [
     {
       "action": "allow",
-      "page": "*"
+      "page": "pages/index/index"
     }
   ]
 }

@@ -1,0 +1,9 @@
+{
+  "name": "qushuiyin-test",
+  "version": "1.1.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check": "node --check app.js && node --check pages/index/index.js && node --check pages/result/result.js && node --check utils/privacy.js && node --check cloudfunctions/parseUrl/index.js && node --check cloudfunctions/parseUrl/shareLink.js && node --check cloudfunctions/parseUrl/douyinSsr.js && node --check cloudfunctions/parseUrl/kuaishou.js && node --check cloudfunctions/parseUrl/xhsSsr.js && node --check cloudfunctions/mediaCache/index.js && node --check cloudfunctions/mediaCache/network.js && node --check cloudfunctions/cleanupMedia/index.js"
+  }
+}

@@ -1,0 +1,67 @@
+<view class="privacy-page">
+  <view class="privacy-hero">
+    <view class="privacy-kicker">透明说明</view>
+    <view class="privacy-title">你的内容，只在需要时被处理</view>
+    <view class="privacy-sub">我们尽量少收集、少保存，并把每一步数据用途说清楚。</view>
+  </view>
+
+  <view class="privacy-summary">
+    <view class="summary-item">
+      <text class="summary-value">即时</text>
+      <text class="summary-label">链接解析</text>
+    </view>
+    <view class="summary-item">
+      <text class="summary-value">本机</text>
+      <text class="summary-label">最近记录</text>
+    </view>
+    <view class="summary-item">
+      <text class="summary-value">主动</text>
+      <text class="summary-label">相册授权</text>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-number">01</view>
+    <view class="section-content">
+      <view class="heading">哪些内容可以处理</view>
+      <view class="paragraph">本工具仅供处理你本人创作或已经获得合法授权的视频和图片。请勿处理私密、付费、未公开、违法或侵犯他人权益的内容。</view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-number">02</view>
+    <view class="section-content">
+      <view class="heading">链接与记录如何处理</view>
+      <view class="paragraph">只有你主动点击“从剪贴板粘贴”时，应用才会读取一次剪贴板内容；不会在后台持续读取或监控剪贴板。</view>
+      <view class="paragraph">你粘贴的链接会发送到微信云开发云函数进行即时解析。为了稳定预览和保存，解析出的媒体会临时中转到微信云存储。</view>
+      <view class="paragraph">临时任务只保存匿名用户哈希、媒体地址和云文件 ID，不保存原始分享链接或明文 OpenID。离开结果页时会立即请求删除，异常残留由定时任务清理，最长保留 10 分钟。</view>
+      <view class="paragraph">应用仅使用微信后台自定义分析记录不含链接和媒体内容的聚合事件，例如解析成功或失败，用于改善服务。</view>
+      <view class="paragraph">最近解析记录和 6 小时解析权限保存在你的本机缓存中，可在首页清除，也可通过微信清理小程序数据。</view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-number">03</view>
+    <view class="section-content">
+      <view class="heading">相册权限与广告</view>
+      <view class="paragraph">只有你主动点击保存时，应用才会申请相册权限。观看激励视频可获得 6 小时无限解析权限；保存成功返回首页后可能展示插屏广告。广告由微信广告能力提供。</view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-number">04</view>
+    <view class="section-content">
+      <view class="heading">与内容平台的关系</view>
+      <view class="paragraph">本工具与抖音、快手、小红书等内容平台不存在官方合作或隶属关系。平台页面变化可能导致部分链接暂时无法解析。</view>
+    </view>
+  </view>
+
+  <view class="contact-card">
+    <view class="contact-kicker">需要帮助</view>
+    <view class="contact-title">对隐私或版权有疑问？</view>
+    <view class="contact-desc">可以通过客服提交问题或版权投诉，我们会根据情况及时处理。</view>
+    <button class="contact" open-type="contact" bindtap="onContact">联系客服或提交版权投诉</button>
+  </view>
+
+  <view class="privacy-footer">最后更新：2026 年 8 月</view>
+</view>

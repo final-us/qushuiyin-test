@@ -4,6 +4,8 @@ const config = require('./utils/config')
 App({
   globalData: {
     parseResult: null, // 解析结果在页面间传递
+    pendingInterstitial: false,
+    resetParserInput: false,
   },
 
   onLaunch() {

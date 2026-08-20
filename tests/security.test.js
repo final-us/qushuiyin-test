@@ -4,9 +4,18 @@ const { isAllowedHostname, isPrivateAddress, resolveAllowedUrl } = require('../c
 
 test('只允许支持平台及其子域名', () => {
   assert.equal(isAllowedHostname('v.douyin.com'), true)
+  assert.equal(isAllowedHostname('douyin.cn'), true)
+  assert.equal(isAllowedHostname('douyinvod.com'), true)
+  assert.equal(isAllowedHostname('bytecdn.cn'), true)
+  assert.equal(isAllowedHostname('kuaicdn.com'), true)
+  assert.equal(isAllowedHostname('xhscdn.com'), true)
   assert.equal(isAllowedHostname('www.xiaohongshu.com'), true)
+  assert.equal(isAllowedHostname('xiaohongshu.cn'), true)
   assert.equal(isAllowedHostname('xhslink.com'), true)
+  assert.equal(isAllowedHostname('xhslink.cn'), true)
+  assert.equal(isAllowedHostname('www.xhslink.cn'), true)
   assert.equal(isAllowedHostname('www.rednote.com'), true)
+  assert.equal(isAllowedHostname('xhslink.cn.example.com'), false)
   assert.equal(isAllowedHostname('douyin.com.example.com'), false)
   assert.equal(isAllowedHostname('example.com'), false)
 })

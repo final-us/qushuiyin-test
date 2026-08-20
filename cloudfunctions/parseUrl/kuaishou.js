@@ -35,7 +35,7 @@ function extractKuaishou(body, finalUrl) {
   const imageSet = new Set()
   for (const item of source.matchAll(/"url"[:\s]*"(https?:[^"]*\.(?:jpg|jpeg|png|webp)[^"]*)"/gi)) {
     const url = cleanUrl(item[1])
-    if (/(kwaicdn|yxixy|kuaishou)/i.test(url)) imageSet.add(url)
+    if (/(kwaicdn|kuaicdn|yxixy|gifshow|kuaishou)/i.test(url)) imageSet.add(url)
   }
   const images = Array.from(imageSet)
 

@@ -12,6 +12,14 @@ test('识别小红书复制文案、无协议短链并自动升级 HTTPS', () =>
     extractUrl('打开小红书查看 xhslink.com/m/1gJ5tOG6M1b'),
     'https://xhslink.com/m/1gJ5tOG6M1b'
   )
+  assert.equal(
+    extractUrl('复制后打开小红书 http://xhslink.cn/o/AbC123 查看笔记'),
+    'https://xhslink.cn/o/AbC123'
+  )
+  assert.equal(
+    extractUrl('打开小红书查看 xhslink.cn/m/1gJ5tOG6M1b'),
+    'https://xhslink.cn/m/1gJ5tOG6M1b'
+  )
   assert.match(
     extractUrl('https://www.xiaohongshu.com/explore/1234567890abcdef12345678?xsec_token=test'),
     /xsec_token=test/

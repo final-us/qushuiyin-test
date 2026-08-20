@@ -3,7 +3,6 @@
     <view class="hero-kicker">视频与图集解析</view>
     <view class="hero-title">把链接粘贴进来</view>
     <view class="hero-title hero-title-accent">原画直接存相册</view>
-    <view class="hero-sub">支持抖音、快手、小红书公开分享链接</view>
     <view class="trust-row">
       <text class="trust-pill">即时解析</text>
       <text class="trust-pill">本机记录</text>

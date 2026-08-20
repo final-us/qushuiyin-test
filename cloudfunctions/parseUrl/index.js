@@ -170,7 +170,7 @@ function requestOnce(target, headers) {
 // ========== 内置多平台解析 ==========
 async function parseVideo(rawUrl) {
   const inputHost = new URL(rawUrl).hostname.toLowerCase()
-  const isXhs = /(^|\.)(xiaohongshu\.com|xhslink\.com|rednote\.com)$/.test(inputHost)
+  const isXhs = /(^|\.)(xiaohongshu\.(?:com|cn)|xhslink\.(?:com|cn)|rednote\.(?:com|cn))$/.test(inputHost)
   const headers = {
     'User-Agent': isXhs
       ? 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0'
@@ -182,9 +182,9 @@ async function parseVideo(rawUrl) {
 
   // 根据最终 URL 的主机名判断平台，避免被查询参数中的字符串误导。
   const hostname = new URL(finalUrl).hostname.toLowerCase()
-  if (/(^|\.)(douyin\.com|iesdouyin\.com)$/.test(hostname)) return await parseDouyin(finalUrl, body)
-  if (/(^|\.)(kuaishou\.com|chenzhongtech\.com|gifshow\.com)$/.test(hostname)) return await parseKuaishou(finalUrl, body)
-  if (/(^|\.)(xiaohongshu\.com|xhslink\.com|rednote\.com)$/.test(hostname)) return await parseXhs(finalUrl, body)
+  if (/(^|\.)(douyin\.(?:com|cn)|iesdouyin\.(?:com|cn))$/.test(hostname)) return await parseDouyin(finalUrl, body)
+  if (/(^|\.)(kuaishou\.(?:com|cn)|chenzhongtech\.(?:com|cn)|gifshow\.(?:com|cn))$/.test(hostname)) return await parseKuaishou(finalUrl, body)
+  if (/(^|\.)(xiaohongshu\.(?:com|cn)|xhslink\.(?:com|cn)|rednote\.(?:com|cn))$/.test(hostname)) return await parseXhs(finalUrl, body)
 
   throw new Error('暂不支持该平台或域名')
 }
@@ -300,7 +300,7 @@ function extractDouyinImages(body) {
   for (const match of body.matchAll(/"urlList":\["([^"]+)"\]/g)) {
     const u = match[1].replace(/\\u002F/g, '/').replace(/\\\//g, '/')
     // 过滤:只要图片格式且来自抖音CDN
-    if (/\.(jpg|jpeg|png|webp)/i.test(u) && /(douyinpic|byteimg|douyin)/i.test(u)) {
+    if (/\.(jpg|jpeg|png|webp)/i.test(u) && /(douyinpic|byteimg|bytecdn|douyinvod|douyin)/i.test(u)) {
       collected.add(u)
     }
   }
@@ -309,7 +309,7 @@ function extractDouyinImages(body) {
   if (collected.size === 0) {
     for (const match of body.matchAll(/"url_list":\["(https?:[^"]*\.(?:jpg|jpeg|png|webp)[^"]*)"/gi)) {
       const u = match[1].replace(/\\u002F/g, '/').replace(/\\\//g, '/')
-      if (/(douyinpic|byteimg)/i.test(u)) collected.add(u)
+      if (/(douyinpic|byteimg|bytecdn|douyinvod)/i.test(u)) collected.add(u)
     }
   }
 

@@ -5,12 +5,33 @@ const net = require('net')
 const ALLOWED_HOST_ROOTS = [
   'douyin.com',
   'iesdouyin.com',
+  'douyin.cn',
+  'iesdouyin.cn',
   'kuaishou.com',
+  'kuaishou.cn',
   'chenzhongtech.com',
+  'chenzhongtech.cn',
   'gifshow.com',
+  'gifshow.cn',
   'xiaohongshu.com',
+  'xiaohongshu.cn',
   'xhslink.com',
+  'xhslink.cn',
   'rednote.com',
+  'rednote.cn',
+  // 平台媒体 CDN；仅用于重定向链路校验，不作为分享页解析入口。
+  'douyinvod.com',
+  'douyinpic.com',
+  'byteimg.com',
+  'bytecdn.cn',
+  'kuaicdn.com',
+  'yxixy.com',
+  'xhscdn.com',
+  'douyinvod.cn',
+  'douyinpic.cn',
+  'byteimg.cn',
+  'bytecdn.com',
+  'yxixy.cn',
 ]
 
 function isAllowedHostname(hostname) {

@@ -1,6 +1,5 @@
 # 依赖
 node_modules/
-package-lock.json
 
 # 微信开发者工具本地缓存
 project.private.config.json

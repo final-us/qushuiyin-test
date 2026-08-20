@@ -1,5 +1,15 @@
-<view class="page">
-  <view class="result-card">
+<view class="page result-page" wx:if="{{data}}">
+  <view class="result-hero">
+    <view class="result-kicker">解析完成</view>
+    <view class="result-heading">内容已准备好</view>
+    <view class="result-sub">预览确认无误后，可直接保存到系统相册</view>
+  </view>
+
+  <view class="card media-card">
+    <view class="media-head">
+      <view class="media-type">{{data.type === 'video' ? '视频预览' : '图集预览'}}</view>
+      <view class="media-state">高清原画</view>
+    </view>
     <view class="r-title">{{data.title}}</view>
 
     <view wx:if="{{data.type === 'video'}}" class="video-wrap">
@@ -12,7 +22,7 @@
       ></video>
     </view>
 
-    <view wx:elif="{{data.images.length}}" class="img-grid">
+    <view wx:elif="{{data.images && data.images.length}}" class="img-grid">
       <image
         wx:for="{{data.images}}"
         wx:key="*this"
@@ -23,32 +33,29 @@
         bindtap="previewImg"
       ></image>
     </view>
+
+    <view class="preview-note">链接可能随来源平台策略失效，建议及时保存</view>
   </view>
 
-  <!-- 未解锁:看广告解锁 或 分享到群免费解锁 -->
-  <view class="unlock" wx:if="{{!unlocked}}">
-    <view class="lock-tip">看一段广告即可解锁无水印下载</view>
-    <button class="btn-primary" bindtap="onUnlock" loading="{{adLoading}}">
-      看广告解锁下载
+  <view class="card action-card">
+    <view class="action-kicker">下一步</view>
+    <view class="action-title">保存这份内容</view>
+    <button class="btn-primary save-button" bindtap="onSave" loading="{{saving}}" disabled="{{saving}}">
+      {{saving ? '正在保存' : '保存到系统相册'}}
     </button>
-
-    <view class="divider"><text>或</text></view>
-
-    <button class="btn-share-unlock" open-type="share" bindtap="onShareToUnlock">
-      <text class="share-icon">📋</text>
-      <text>分享到群,免费解锁1次</text>
-    </button>
-    <view class="share-tip">今日剩余分享解锁 {{shareFreeRemain}}/{{shareFreeLimit}} 次</view>
+    <view class="secondary-actions">
+      <button class="btn-secondary" bindtap="onCopy">复制原始链接</button>
+      <button class="btn-secondary" open-type="share">分享这个工具</button>
+    </view>
+    <view class="auto-return-note">
+      {{data.type === 'video' ? '视频保存成功后将自动返回首页' : '图集保存完成后请手动返回首页'}}
+    </view>
   </view>
 
-  <!-- 已解锁:下载 + 普通分享 -->
-  <view class="actions" wx:else>
-    <button class="btn-primary" bindtap="onSave" loading="{{saving}}">保存到相册</button>
-    <button class="btn-ghost" bindtap="onCopy">复制链接</button>
-    <button class="btn-share" open-type="share" bindtap="onShareNormal">
-      <text class="share-icon">📤</text>
-      <text>分享给好友</text>
-    </button>
+  <view class="rights-card">
+    <view class="rights-label">使用提醒</view>
+    <view class="rights-title">请尊重内容创作者的合法权益</view>
+    <view class="rights-desc">仅下载和使用你本人创作，或已明确获得授权的视频和图片。</view>
   </view>
 
   <ad
@@ -57,5 +64,6 @@
     ad-type="banner"
     ad-theme="white"
     class="banner"
+    binderror="onBannerError"
   ></ad>
 </view>

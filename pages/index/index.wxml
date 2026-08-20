@@ -1,37 +1,108 @@
-<view class="page">
+<view class="page home-page">
   <view class="hero">
-    <view class="title">视频图集去水印</view>
-    <view class="sub">粘贴抖音/快手/小红书分享链接,一键解析无水印</view>
-  </view>
-
-  <view class="card">
-    <textarea
-      class="input"
-      placeholder="粘贴分享链接,如 https://v.douyin.com/xxxx/"
-      value="{{inputUrl}}"
-      bindinput="onInput"
-      auto-height
-      maxlength="-1"
-    ></textarea>
-    <button class="btn-primary" bindtap="onParse" loading="{{parsing}}" disabled="{{parsing}}">
-      {{parsing ? '解析中…' : '解析链接'}}
-    </button>
-  </view>
-
-  <view wx:if="{{history.length}}">
-    <view class="sec-title">最近记录</view>
-    <view class="h-item" wx:for="{{history}}" wx:key="ts" data-idx="{{index}}" bindtap="onHistoryTap">
-      <text class="h-text">{{item.title}}</text>
-      <text class="h-time">{{item.tsText}}</text>
+    <view class="hero-kicker">视频与图集解析</view>
+    <view class="hero-title">把链接粘贴进来</view>
+    <view class="hero-title hero-title-accent">原画直接存相册</view>
+    <view class="trust-row">
+      <text class="trust-pill">即时解析</text>
+      <text class="trust-pill">本机记录</text>
+      <text class="trust-pill">不长期存储</text>
     </view>
   </view>
 
-  <view class="tip">提示:视频和图片归平台和创作者所有,解析在云端完成,本应用不存储。</view>
+  <view class="card parse-card">
+    <view class="card-heading">
+      <view>
+        <view class="step-label">第一步</view>
+        <view class="card-title">粘贴分享链接</view>
+      </view>
+      <button class="paste-button" bindtap="onPaste">从剪贴板粘贴</button>
+    </view>
 
-  <button class="btn-share-home" open-type="share">
-    <text class="share-icon">📤</text>
-    <text>分享给好友</text>
-  </button>
+    <view class="input-shell {{inputUrl ? 'has-value' : ''}}">
+      <textarea
+        class="input"
+        placeholder="例如：https://v.douyin.com/xxxx/"
+        placeholder-class="input-placeholder"
+        value="{{inputUrl}}"
+        bindinput="onInput"
+        auto-height
+        maxlength="2000"
+      ></textarea>
+      <view class="input-meta">公开分享链接 · 最多 2000 字符</view>
+    </view>
+
+    <view class="access-status {{accessActive ? 'active' : ''}}">
+      <view class="access-copy">
+        <text class="access-title">{{accessActive ? '无限解析已开启' : '观看一次，畅用 6 小时'}}</text>
+        <text class="access-desc">{{accessActive ? '有效期内可直接解析，无需重复观看' : '首次解析前观看激励视频即可解锁'}}</text>
+      </view>
+      <text class="access-time">{{accessText}}</text>
+    </view>
+
+    <button class="btn-primary" bindtap="onParse" loading="{{parsing || adLoading}}" disabled="{{parsing || adLoading}}">
+      {{parsing ? '正在解析，请稍候' : (adLoading ? '正在加载激励视频' : '开始解析')}}
+    </button>
+    <view class="button-note">仅处理本人创作或已获得授权的内容</view>
+  </view>
+
+  <view class="workflow-card">
+    <view class="section-heading">
+      <view>
+        <view class="section-kicker">使用方法</view>
+        <view class="section-title">三步完成保存</view>
+      </view>
+      <text class="section-note">简单，不绕路</text>
+    </view>
+    <view class="steps">
+      <view class="step-item">
+        <text class="step-number">01</text>
+        <text class="step-name">复制链接</text>
+        <text class="step-desc">在内容平台点分享</text>
+      </view>
+      <view class="step-item">
+        <text class="step-number">02</text>
+        <text class="step-name">一键解析</text>
+        <text class="step-desc">粘贴后点击按钮</text>
+      </view>
+      <view class="step-item">
+        <text class="step-number">03</text>
+        <text class="step-name">保存相册</text>
+        <text class="step-desc">预览确认后保存</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{history.length}}" class="history-section">
+    <view class="history-head">
+      <view>
+        <view class="section-kicker">仅保存在当前设备</view>
+        <view class="section-title">最近解析</view>
+      </view>
+      <button class="clear-history" bindtap="onClearHistory">清除记录</button>
+    </view>
+    <view class="h-item" wx:for="{{history}}" wx:key="ts" data-idx="{{index}}" bindtap="onHistoryTap">
+      <view class="history-copy">
+        <text class="h-text">{{item.title}}</text>
+        <text class="h-time">{{item.tsText}}</text>
+      </view>
+      <text class="history-action">再次查看</text>
+    </view>
+  </view>
+
+  <view class="safe-card">
+    <view class="safe-label">内容与隐私</view>
+    <view class="safe-title">解析完成后，不主动长期保存媒体文件</view>
+    <view class="safe-desc">原始链接仅用于即时解析，最近记录保存在你的本机，可随时清除。</view>
+    <button class="safe-link" bindtap="openPrivacy">查看使用说明与隐私保护</button>
+  </view>
+
+  <view class="bottom-actions">
+    <button class="btn-secondary" open-type="share">分享给好友</button>
+    <button class="btn-secondary" bindtap="openPrivacy">隐私说明</button>
+  </view>
+
+  <view class="page-footer">克制使用，尊重原创与平台规则</view>
 
   <ad
     wx:if="{{showBanner && bannerAdId}}"
